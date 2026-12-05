@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/proxmox/auth-context";
 import type { ProxmoxTfaChallenge } from "@/lib/proxmox/client";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +17,28 @@ import {
 import { toast } from "sonner";
 import { ServerCog } from "lucide-react";
 
+const BASE_URL_STORAGE_KEY = "pve.baseUrl";
+
+function readSavedBaseUrl(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(BASE_URL_STORAGE_KEY);
+  } catch {
+    // localStorage can be unavailable (private mode, disabled storage).
+    return null;
+  }
+}
+
+function persistBaseUrl(url: string | null) {
+  if (typeof window === "undefined") return;
+  try {
+    if (url) window.localStorage.setItem(BASE_URL_STORAGE_KEY, url);
+    else window.localStorage.removeItem(BASE_URL_STORAGE_KEY);
+  } catch {
+    // Ignore quota / private mode errors; the field still works for this session.
+  }
+}
+
 export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
@@ -23,6 +46,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const { signIn, completeTfa, isAuthenticated, isRestored } = useAuth();
   const [baseUrl, setBaseUrl] = useState("https://192.168.1.10:8006");
+  const [remember, setRemember] = useState(true);
   const [username, setUsername] = useState("root");
   const [realm, setRealm] = useState("pam");
   const [password, setPassword] = useState("");
@@ -32,9 +56,11 @@ function LoginPage() {
   const [tfaKind, setTfaKind] = useState<"totp" | "recovery">("totp");
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    const saved = window.localStorage.getItem("pve.baseUrl");
-    if (saved) setBaseUrl(saved);
+    const saved = readSavedBaseUrl();
+    if (saved) {
+      setBaseUrl(saved);
+      setRemember(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -48,12 +74,12 @@ function LoginPage() {
     setLoading(true);
     try {
       const r = await signIn({ baseUrl, username, realm, password });
-      window.localStorage.setItem("pve.baseUrl", baseUrl);
       if (r.tfa) {
         setTfa(r.tfa);
         setTfaKind(r.tfa.types.totp ? "totp" : "recovery");
         toast.message("Authentification à deux facteurs requise");
       } else {
+        persistBaseUrl(remember ? baseUrl : null);
         toast.success("Connecté à Proxmox");
         if (typeof window !== "undefined") {
           window.location.assign("/dashboard");
@@ -72,6 +98,7 @@ function LoginPage() {
     setLoading(true);
     try {
       await completeTfa(tfa, tfaCode.replace(/\s+/g, ""), tfaKind);
+      persistBaseUrl(remember ? baseUrl : null);
       toast.success("Connecté à Proxmox");
       if (typeof window !== "undefined") {
         window.location.assign("/dashboard");
@@ -169,6 +196,23 @@ function LoginPage() {
                   onChange={(e) => setBaseUrl(e.target.value)}
                   required
                 />
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="remember"
+                  checked={remember}
+                  onCheckedChange={(checked) => {
+                    const next = checked === true;
+                    setRemember(next);
+                    if (!next) persistBaseUrl(null);
+                  }}
+                />
+                <Label
+                  htmlFor="remember"
+                  className="cursor-pointer text-sm font-normal leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                  Se souvenir de ce serveur
+                </Label>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div className="space-y-1.5 sm:col-span-2">
