@@ -85,6 +85,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Dashboard de gestion Proxmox VE" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      // PWA meta tags
+      { name: "theme-color", content: "#0f172a" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "Proxmox CP" },
+      { name: "mobile-web-app-capable", content: "yes" },
     ],
     links: [
       {
@@ -92,7 +98,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "apple-touch-icon", href: "/favicon.svg" },
+      { rel: "apple-touch-icon", href: "/icons/icon-192x192.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -109,6 +116,34 @@ function RootShell({ children }: { children: React.ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html: `window.process = window.process || { env: {} }; Object.assign(window.process.env, { TSS_SERVER_FN_BASE: "/_serverFn/", TSS_ROUTER_BASEPATH: "/", TSS_DEV_SERVER: "true", TSS_DEV_SSR_STYLES_ENABLED: "true", TSS_DEV_SSR_STYLES_BASEPATH: "/" });`,
+          }}
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      console.log('SW registered:', reg.scope);
+      
+      // Check for updates periodically
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        console.log('New SW version detected, reloading...');
+        window.location.reload();
+      });
+      
+      // Check for updates every 30 minutes
+      setInterval(() => {
+        reg.update().catch(err => console.log('SW update check failed:', err));
+      }, 30 * 60 * 1000);
+    }).catch(err => {
+      console.log('SW registration failed:', err);
+    });
+  });
+})();`,
           }}
         />
       </head>
