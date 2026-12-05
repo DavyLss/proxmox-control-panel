@@ -60,7 +60,7 @@ export function NodeRrdCharts({ ticket, node }: { ticket: ProxmoxTicket; node: s
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-1">
+      <div className="flex flex-wrap gap-1">
         {(["hour", "day", "week"] as const).map((f) => (
           <Button
             key={f}
@@ -96,12 +96,12 @@ function Chart({
   color: string;
 }) {
   return (
-    <Card>
+    <Card className="min-w-0">
       <CardHeader className="pb-2">
         <CardTitle className="text-sm">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="h-[200px]">
-        <ResponsiveContainer width="100%" height="100%">
+      <CardContent className="h-[180px] sm:h-[200px]">
+        <ResponsiveContainer width="100%" height="100%" debounce={50}>
           <AreaChart data={data}>
             <defs>
               <linearGradient id={`gn-${dk}`} x1="0" y1="0" x2="0" y2="1">
@@ -110,7 +110,13 @@ function Chart({
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis dataKey="t" stroke="var(--muted-foreground)" fontSize={11} />
+            <XAxis
+              dataKey="t"
+              stroke="var(--muted-foreground)"
+              fontSize={11}
+              minTickGap={24}
+              interval="preserveStartEnd"
+            />
             <YAxis stroke="var(--muted-foreground)" fontSize={11} width={40} />
             <Tooltip
               contentStyle={{

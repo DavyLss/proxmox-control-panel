@@ -71,7 +71,7 @@ function Backups() {
             {(jobsQ.data ?? []).map((j) => (
               <div
                 key={j.id}
-                className="flex items-center justify-between rounded-md border border-border/60 p-3"
+                className="flex items-start justify-between gap-2 rounded-md border border-border/60 p-3"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -94,6 +94,7 @@ function Backups() {
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="shrink-0"
                   onClick={() => {
                     if (confirm(`Supprimer ${j.id} ?`)) remove.mutate(j.id);
                   }}
@@ -107,10 +108,10 @@ function Backups() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-2 flex flex-row items-center justify-between gap-3">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-2">
           <CardTitle className="text-base">Nouvelle tâche pour</CardTitle>
           <Select value={node} onValueChange={setNode}>
-            <SelectTrigger className="w-[200px] h-9">
+            <SelectTrigger className="h-9 w-full sm:w-[200px]">
               <SelectValue placeholder="Nœud" />
             </SelectTrigger>
             <SelectContent>

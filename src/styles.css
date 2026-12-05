@@ -140,7 +140,14 @@
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
+    min-height: 100svh;
+    overflow-x: clip;
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family:
@@ -150,6 +157,47 @@
       "Segoe UI",
       Roboto,
       sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
+  }
+
+  /*
+   * iOS Safari zooms the page when focusing a control whose font is under
+   * 16px. Keep form controls at 16px on phones only, while desktop keeps the
+   * compact text-sm scale.
+   */
+  @media (max-width: 767px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer utilities {
+  /* Respect the iPhone home indicator / Android gesture bar. */
+  .pb-safe {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .pt-safe {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+
+  .mb-safe {
+    margin-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Momentum scrolling for horizontally scrollable tab strips/tables. */
+  .touch-scroll-x {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .touch-scroll-x::-webkit-scrollbar {
+    display: none;
   }
 }
 

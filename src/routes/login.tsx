@@ -85,14 +85,14 @@ function LoginPage() {
 
   if (!isRestored) {
     return (
-      <div className="min-h-screen grid place-items-center text-sm text-muted-foreground">
+      <div className="min-h-svh grid place-items-center text-sm text-muted-foreground">
         Restauration de la session…
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen w-full grid place-items-center px-4 bg-gradient-to-br from-background via-background to-accent/30">
+    <div className="min-h-svh w-full grid place-items-center px-4 py-8 bg-gradient-to-br from-background via-background to-accent/30">
       <Card className="w-full max-w-md border-border/60 shadow-2xl">
         <CardHeader className="text-center">
           <div className="mx-auto mb-3 grid place-items-center h-12 w-12 rounded-xl bg-primary/15 text-primary">
@@ -158,17 +158,27 @@ function LoginPage() {
                 <Label htmlFor="url">URL du serveur</Label>
                 <Input
                   id="url"
+                  type="url"
+                  inputMode="url"
+                  autoComplete="url"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
                   placeholder="https://pve.local:8006"
                   value={baseUrl}
                   onChange={(e) => setBaseUrl(e.target.value)}
                   required
                 />
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <div className="col-span-2 space-y-1.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="user">Utilisateur</Label>
                   <Input
                     id="user"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     required
@@ -192,6 +202,7 @@ function LoginPage() {
                 <Input
                   id="pwd"
                   type="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required

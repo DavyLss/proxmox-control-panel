@@ -59,17 +59,20 @@ function Guests() {
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-center gap-2 space-y-0">
-          <div className="relative flex-1 max-w-sm">
+        <CardHeader className="flex flex-col items-stretch gap-3 space-y-0 sm:flex-row sm:items-center">
+          <div className="relative w-full flex-1 sm:max-w-sm">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
+              type="search"
+              inputMode="search"
+              aria-label="Rechercher une machine"
               placeholder="Rechercher par nom, vmid ou nœud…"
               className="pl-8"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
           </div>
-          <div className="flex gap-1">
+          <div className="grid grid-cols-3 gap-1 sm:flex">
             {(["all", "qemu", "lxc"] as const).map((k) => (
               <Button
                 key={k}
@@ -83,8 +86,19 @@ function Guests() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <p className="border-b border-border/60 px-4 py-2 text-xs text-muted-foreground md:hidden">
+            Glissez horizontalement pour voir toutes les colonnes.
+          </p>
+          <div
+            role="region"
+            aria-label="Tableau des machines, défilement horizontal"
+            tabIndex={0}
+            className="touch-scroll-x overflow-x-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <table
+              aria-label="Liste des machines virtuelles et conteneurs"
+              className="w-full min-w-[760px] text-sm [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap"
+            >
               <thead className="bg-muted/40 text-muted-foreground text-xs uppercase tracking-wide">
                 <tr>
                   <th className="text-left px-4 py-2.5 font-medium">VMID</th>

@@ -67,11 +67,11 @@ export function GuestBackups({
 
   return (
     <Card>
-      <CardHeader className="pb-2 flex flex-row items-center justify-between gap-3">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-2">
         <CardTitle className="text-base">Sauvegardes</CardTitle>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <Select value={storage} onValueChange={setStorage}>
-            <SelectTrigger className="w-[180px] h-9">
+            <SelectTrigger className="h-9 w-full sm:w-[180px]">
               <SelectValue placeholder="Stockage" />
             </SelectTrigger>
             <SelectContent>
@@ -82,7 +82,12 @@ export function GuestBackups({
               ))}
             </SelectContent>
           </Select>
-          <Button size="sm" onClick={() => run.mutate()} disabled={run.isPending || !storage}>
+          <Button
+            size="sm"
+            className="w-full sm:w-auto"
+            onClick={() => run.mutate()}
+            disabled={run.isPending || !storage}
+          >
             <Save className="h-4 w-4 mr-1.5" />
             Sauvegarder maintenant
           </Button>
@@ -102,7 +107,7 @@ export function GuestBackups({
             .map((b) => (
               <div
                 key={b.volid}
-                className="flex items-center justify-between rounded-md border border-border/60 p-3"
+                className="flex items-start justify-between gap-2 rounded-md border border-border/60 p-3"
               >
                 <div className="min-w-0">
                   <div className="text-sm font-medium truncate">{b.volid.split("/").pop()}</div>
@@ -116,6 +121,7 @@ export function GuestBackups({
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="shrink-0"
                   onClick={() => {
                     if (confirm("Supprimer cette sauvegarde ?")) remove.mutate(b.volid);
                   }}

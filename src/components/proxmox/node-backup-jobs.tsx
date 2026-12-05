@@ -158,7 +158,7 @@ export function NodeBackupJobs({ ticket, node }: { ticket: ProxmoxTicket; node: 
 
   return (
     <Card>
-      <CardHeader className="pb-2 flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-2">
         <CardTitle className="text-base">Tâches planifiées (vzdump)</CardTitle>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
@@ -173,7 +173,7 @@ export function NodeBackupJobs({ ticket, node }: { ticket: ProxmoxTicket; node: 
               </DialogTitle>
             </DialogHeader>
             <div className="grid gap-3 py-2">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Field label="Schedule (cron PVE)">
                   <Input
                     value={form.schedule}
@@ -234,7 +234,7 @@ export function NodeBackupJobs({ ticket, node }: { ticket: ProxmoxTicket; node: 
                   placeholder="keep-last=7,keep-weekly=4"
                 />
               </Field>
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <label className="flex items-center gap-2 text-sm">
                   <Switch
                     checked={form.all}
@@ -295,10 +295,10 @@ export function NodeBackupJobs({ ticket, node }: { ticket: ProxmoxTicket; node: 
           {jobs.map((j) => (
             <div
               key={j.id}
-              className="flex items-center justify-between rounded-md border border-border/60 p-3"
+              className="flex items-start justify-between gap-2 rounded-md border border-border/60 p-3"
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
                   <code className="text-xs">{j.id}</code>
                   <Badge variant={j.enabled ? "default" : "secondary"}>
                     {j.enabled ? "actif" : "désactivé"}
@@ -315,7 +315,7 @@ export function NodeBackupJobs({ ticket, node }: { ticket: ProxmoxTicket; node: 
                 </div>
                 {j.comment && <div className="text-xs mt-0.5 truncate">{j.comment}</div>}
               </div>
-              <div className="flex gap-1">
+              <div className="flex shrink-0 gap-1">
                 <Button size="sm" variant="ghost" onClick={() => openEdit(j)}>
                   <Pencil className="h-4 w-4" />
                 </Button>
@@ -388,7 +388,7 @@ function VmidPicker({
           <ChevronDown className="h-4 w-4 opacity-60 shrink-0 ml-2" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[360px] p-0" align="start">
+      <PopoverContent className="w-[calc(100vw-2rem)] p-0 sm:w-[360px]" align="start">
         <div className="flex items-center gap-2 border-b px-2 py-1.5">
           <Search className="h-3.5 w-3.5 text-muted-foreground" />
           <input
@@ -410,7 +410,7 @@ function VmidPicker({
             return (
               <label
                 key={id}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm cursor-pointer hover:bg-muted/50"
+                className="flex min-h-11 items-center gap-2 px-3 py-2 text-sm cursor-pointer hover:bg-muted/50 md:min-h-0 md:py-1.5"
               >
                 <Checkbox checked={checked} onCheckedChange={() => toggle(id)} />
                 <code className="text-xs w-12">{id}</code>

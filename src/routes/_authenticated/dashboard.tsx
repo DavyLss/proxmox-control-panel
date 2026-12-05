@@ -124,17 +124,19 @@ function Dashboard() {
                 <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
                   <div>
                     <div>CPU</div>
-                    <div className="text-foreground font-medium">{pct(n.cpu)}</div>
+                    <div className="text-foreground font-medium break-words">{pct(n.cpu)}</div>
                   </div>
                   <div>
                     <div>RAM</div>
-                    <div className="text-foreground font-medium">
+                    <div className="text-foreground font-medium break-words">
                       {bytes(n.mem)}/{bytes(n.maxmem)}
                     </div>
                   </div>
                   <div>
                     <div>Uptime</div>
-                    <div className="text-foreground font-medium">{uptime(n.uptime)}</div>
+                    <div className="text-foreground font-medium break-words">
+                      {uptime(n.uptime)}
+                    </div>
                   </div>
                 </div>
               </Link>

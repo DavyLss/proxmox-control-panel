@@ -25,7 +25,7 @@ function NodesList() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Nœuds</h1>
         <p className="text-sm text-muted-foreground">
-           Cluster Proxmox - sélectionnez un nœud pour voir ses statistiques et ouvrir une console.
+          Cluster Proxmox - sélectionnez un nœud pour voir ses statistiques et ouvrir une console.
         </p>
       </div>
 
@@ -62,17 +62,19 @@ function NodesList() {
                 <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
                   <div>
                     <div>CPU</div>
-                    <div className="text-foreground font-medium">{pct(n.cpu)}</div>
+                    <div className="text-foreground font-medium break-words">{pct(n.cpu)}</div>
                   </div>
                   <div>
                     <div>RAM</div>
-                    <div className="text-foreground font-medium">
+                    <div className="text-foreground font-medium break-words">
                       {bytes(n.mem)}/{bytes(n.maxmem)}
                     </div>
                   </div>
                   <div>
                     <div>Uptime</div>
-                    <div className="text-foreground font-medium">{uptime(n.uptime)}</div>
+                    <div className="text-foreground font-medium break-words">
+                      {uptime(n.uptime)}
+                    </div>
                   </div>
                 </div>
               </Link>

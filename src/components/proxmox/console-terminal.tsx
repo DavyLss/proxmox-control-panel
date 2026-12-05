@@ -14,6 +14,12 @@ export function ConsoleTerminal({
   nodeShell?: { node: string };
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Depend on primitives so a new object identity from the parent does not
+  // tear down and reconnect the terminal.
+  const guestNode = guest?.node;
+  const guestType = guest?.type;
+  const guestVmid = guest?.vmid;
+  const nodeName = nodeShell?.node;
 
   useEffect(() => {
     if (!ref.current) return;
@@ -21,12 +27,30 @@ export function ConsoleTerminal({
     let ws: WebSocket | null = null;
     let fit: FitAddon | null = null;
     let cancelled = false;
+    let cleanupResize: (() => void) | null = null;
+
+    const refit = () => {
+      // Wait one frame so drawer/rotation/keyboard layout changes settle
+      // before measuring the container.
+      requestAnimationFrame(() => {
+        if (cancelled) return;
+        try {
+          fit?.fit();
+        } catch {
+          /* container not measurable yet */
+        }
+      });
+    };
 
     (async () => {
       try {
-        const { wsUrl, vncticket, user } = nodeShell
-          ? await openNodeTermProxy(ticket, nodeShell.node)
-          : await openTermProxy(ticket, guest!);
+        const { wsUrl, vncticket, user } = nodeName
+          ? await openNodeTermProxy(ticket, nodeName)
+          : await openTermProxy(ticket, {
+              node: guestNode!,
+              type: guestType!,
+              vmid: guestVmid!,
+            });
         if (cancelled) return;
 
         term = new Terminal({
@@ -41,7 +65,7 @@ export function ConsoleTerminal({
         fit = new FitAddon();
         term.loadAddon(fit);
         term.open(ref.current!);
-        fit.fit();
+        refit();
 
         ws = new WebSocket(wsUrl);
         ws.binaryType = "arraybuffer";
@@ -64,9 +88,20 @@ export function ConsoleTerminal({
           }
         });
 
-        const onResize = () => fit?.fit();
-        window.addEventListener("resize", onResize);
-        return () => window.removeEventListener("resize", onResize);
+        // Keep xterm sized to its container on rotation, soft-keyboard
+        // changes and drawer toggles. ResizeObserver catches layout changes
+        // that do not fire a window resize.
+        const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(refit) : null;
+        observer?.observe(ref.current!);
+        window.addEventListener("resize", refit);
+        window.addEventListener("orientationchange", refit);
+        window.visualViewport?.addEventListener("resize", refit);
+        cleanupResize = () => {
+          observer?.disconnect();
+          window.removeEventListener("resize", refit);
+          window.removeEventListener("orientationchange", refit);
+          window.visualViewport?.removeEventListener("resize", refit);
+        };
       } catch (err) {
         const el = ref.current;
         if (el)
@@ -78,14 +113,15 @@ export function ConsoleTerminal({
 
     return () => {
       cancelled = true;
+      cleanupResize?.();
       ws?.close();
       term?.dispose();
     };
-  }, [ticket, guest?.node, guest?.type, guest?.vmid, nodeShell?.node]);
+  }, [ticket, guestNode, guestType, guestVmid, nodeName]);
 
   return (
     <div className="rounded-lg border border-border/60 overflow-hidden bg-[#111827]">
-      <div ref={ref} className="h-[500px] w-full" />
+      <div ref={ref} className="h-[55svh] min-h-[320px] w-full sm:h-[500px]" />
     </div>
   );
 }

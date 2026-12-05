@@ -81,13 +81,13 @@ function GuestDetail() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button asChild size="sm" variant="ghost">
           <Link to="/guests">
             <ChevronLeft className="h-4 w-4 mr-1" /> Retour
           </Link>
         </Button>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold tracking-tight truncate">
             {s?.name ?? `(${vmid})`}
           </h1>
@@ -98,37 +98,43 @@ function GuestDetail() {
             VMID {vmid} · nœud {node}
           </p>
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap gap-2">
           <Button
             size="sm"
+            aria-label="Démarrer"
             disabled={running || action.isPending}
             onClick={() => action.mutate("start")}
           >
-            <Play className="h-4 w-4 mr-1.5" /> Démarrer
+            <Play className="h-4 w-4 md:mr-1.5" />{" "}
+            <span className="hidden md:inline">Démarrer</span>
           </Button>
           <Button
             size="sm"
             variant="outline"
+            aria-label="Redémarrer"
             disabled={!running || action.isPending}
             onClick={() => action.mutate("reboot")}
           >
-            <RotateCcw className="h-4 w-4 mr-1.5" /> Redémarrer
+            <RotateCcw className="h-4 w-4 md:mr-1.5" />{" "}
+            <span className="hidden md:inline">Redémarrer</span>
           </Button>
           <Button
             size="sm"
             variant="outline"
+            aria-label="Arrêt propre"
             disabled={!running || action.isPending}
             onClick={() => action.mutate("shutdown")}
           >
-            <Power className="h-4 w-4 mr-1.5" /> Arrêt
+            <Power className="h-4 w-4 md:mr-1.5" /> <span className="hidden md:inline">Arrêt</span>
           </Button>
           <Button
             size="sm"
             variant="destructive"
+            aria-label="Forcer l'arrêt"
             disabled={!running || action.isPending}
             onClick={() => action.mutate("stop")}
           >
-            <Square className="h-4 w-4 mr-1.5" /> Stop
+            <Square className="h-4 w-4 md:mr-1.5" /> <span className="hidden md:inline">Stop</span>
           </Button>
         </div>
       </div>
@@ -170,7 +176,7 @@ function GuestDetail() {
         <TabsContent value="console" className="mt-4">
           {type === "qemu" && configQ.data && !hasSerial && (
             <Card className="mb-3">
-              <CardContent className="p-4 flex items-center justify-between gap-3">
+              <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="text-sm">
                   <div className="font-medium">Pas de port série configuré</div>
                   <div className="text-muted-foreground text-xs">
@@ -180,6 +186,7 @@ function GuestDetail() {
                 </div>
                 <Button
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => enableSerial.mutate()}
                   disabled={enableSerial.isPending}
                 >

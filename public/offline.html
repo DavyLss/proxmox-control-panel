@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Hors ligne · Proxmox Console</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0f172a;
+        --card: #1b2436;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --accent: #f97316;
+        --border: #2f3b52;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: calc(1.5rem + env(safe-area-inset-top)) 1.25rem
+          calc(1.5rem + env(safe-area-inset-bottom));
+        background:
+          radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.12), transparent 55%),
+          var(--bg);
+        color: var(--fg);
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 26rem;
+        border: 1px solid var(--border);
+        border-radius: 1rem;
+        background: var(--card);
+        padding: 1.75rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+      }
+      .icon {
+        width: 3rem;
+        height: 3rem;
+        margin: 0 auto 1rem;
+        display: grid;
+        place-items: center;
+        border-radius: 0.9rem;
+        background: rgba(249, 115, 22, 0.15);
+        color: var(--accent);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.35rem;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      button {
+        margin-top: 1.5rem;
+        width: 100%;
+        min-height: 2.75rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: var(--accent);
+        color: #1a1208;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:active {
+        transform: scale(0.99);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h.01" />
+          <path d="M8.5 16.4a5 5 0 0 1 7 0" />
+          <path d="M5 12.9a10 10 0 0 1 14 0" />
+          <path d="M2 9.4a15 15 0 0 1 20 0" />
+        </svg>
+      </div>
+      <h1>Vous êtes hors ligne</h1>
+      <p>
+        Cette page n'est pas encore disponible hors connexion. Vérifiez votre réseau puis
+        réessayez — le statut du cluster sera rechargé dès que Proxmox sera joignable.
+      </p>
+      <button type="button" onclick="location.reload()">Réessayer</button>
+    </main>
+  </body>
+</html>

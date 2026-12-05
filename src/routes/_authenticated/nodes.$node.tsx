@@ -50,13 +50,13 @@ function NodeDetail() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button asChild size="sm" variant="ghost">
           <Link to="/nodes">
             <ChevronLeft className="h-4 w-4 mr-1" /> Retour
           </Link>
         </Button>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold tracking-tight truncate">{node}</h1>
           <p className="text-sm text-muted-foreground">
             <Badge variant="outline" className="mr-2">

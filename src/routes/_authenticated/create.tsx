@@ -382,7 +382,7 @@ function Create() {
                       placeholder="prod;web"
                     />
                   </Field>
-                  <div className="flex items-end gap-6 pb-2">
+                  <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pb-2">
                     <label className="flex items-center gap-2 text-sm">
                       <Switch checked={onboot} onCheckedChange={setOnboot} />
                       Démarrer au boot
@@ -505,7 +505,7 @@ function Create() {
                           .map((s) => ({ value: s.storage, label: s.storage }))}
                       />
                     )}
-                    <div className="flex items-end gap-6 pb-2">
+                    <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pb-2">
                       <label className="flex items-center gap-2 text-sm">
                         <Switch checked={agent} onCheckedChange={setAgent} />
                         QEMU Guest Agent
@@ -574,7 +574,7 @@ function Create() {
                     <Field label="Mount features (nfs;cifs)">
                       <Input value={mountFeat} onChange={(e) => setMountFeat(e.target.value)} />
                     </Field>
-                    <div className="flex flex-wrap items-end gap-6 pb-2">
+                    <div className="flex flex-wrap items-end gap-x-6 gap-y-3 pb-2">
                       <label className="flex items-center gap-2 text-sm">
                         <Switch checked={unprivileged} onCheckedChange={setUnprivileged} />
                         Non privilégié
@@ -607,11 +607,16 @@ function Create() {
               </CollapsibleContent>
             </Collapsible>
 
-            <div className="flex justify-end gap-2 pt-2">
-              <Button variant="outline" onClick={() => nav({ to: "/guests" })}>
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+              <Button
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => nav({ to: "/guests" })}
+              >
                 Annuler
               </Button>
               <Button
+                className="w-full sm:w-auto"
                 onClick={() => mutation.mutate()}
                 disabled={mutation.isPending || !node || !storage}
               >

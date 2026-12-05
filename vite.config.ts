@@ -15,17 +15,48 @@ export default defineConfig({
     viteReact(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "favicon.png"],
+      // TanStack Start renders its own shell, so its transformIndexHtml hook
+      // cannot inject a registration script. <PwaRegister /> registers the
+      // worker from a client effect instead.
+      injectRegister: false,
+      includeAssets: ["favicon.svg", "favicon.png", "icons/*.png"],
       manifest: {
+        id: "/",
         name: "Proxmox Control Panel",
         short_name: "Proxmox CP",
         description: "Dashboard de gestion Proxmox VE : VMs, LXC, console, monitoring",
+        lang: "fr",
+        dir: "ltr",
         theme_color: "#0f172a",
-        background_color: "#ffffff",
+        background_color: "#0f172a",
         display: "standalone",
-        orientation: "portrait-primary",
+        display_override: ["standalone", "minimal-ui"],
+        // Allow landscape: the xterm.js console and wide monitoring charts are
+        // much more usable when the device can rotate.
+        orientation: "any",
         scope: "/",
         start_url: "/",
+        categories: ["productivity", "utilities"],
+        shortcuts: [
+          {
+            name: "Vue d'ensemble",
+            short_name: "Vue",
+            url: "/dashboard",
+            icons: [{ src: "/icons/icon-96x96.png", sizes: "96x96", type: "image/png" }],
+          },
+          {
+            name: "Machines",
+            short_name: "Machines",
+            url: "/guests",
+            icons: [{ src: "/icons/icon-96x96.png", sizes: "96x96", type: "image/png" }],
+          },
+          {
+            name: "Nœuds",
+            short_name: "Nœuds",
+            url: "/nodes",
+            icons: [{ src: "/icons/icon-96x96.png", sizes: "96x96", type: "image/png" }],
+          },
+        ],
         icons: [
           {
             src: "/icons/icon-72x72.png",
@@ -78,18 +109,40 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}", "**/*.{json}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webmanifest,woff2}"],
+        // Offline shell: any navigation that cannot reach the network falls
+        // back to a small, self-contained page instead of the browser error.
+        navigateFallback: "/offline.html",
+        navigateFallbackDenylist: [/^\/api2\//, /^\/_serverFn\//],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/proxmox-control-panel\.lassechere\.fr\/api2\/.*$/,
+            // Proxmox API can be same-origin (reverse proxy) or cross-origin
+            // (direct https://pve:8006). Match the path on any host.
+            urlPattern: /\/api2\/json\/.*$/,
             handler: "NetworkFirst",
+            method: "GET",
             options: {
               cacheName: "proxmox-api-cache",
               expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24, // 24 hours
+                maxEntries: 80,
+                maxAgeSeconds: 60 * 60, // 1 hour
               },
-              networkTimeoutSeconds: 10,
+              networkTimeoutSeconds: 8,
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: /\/icons\/.*\.(?:png|svg)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "pwa-icons",
+              expiration: {
+                maxEntries: 20,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
             },
           },
         ],
@@ -97,6 +150,7 @@ export default defineConfig({
       devOptions: {
         enabled: true,
         type: "module",
+        navigateFallback: "/offline.html",
       },
     }),
   ],
